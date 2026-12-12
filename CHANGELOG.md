@@ -2,6 +2,17 @@
 
 All notable changes to [Yaskulsky/projecte-26-port](https://github.com/Yaskulsky/projecte-26-port) are documented here.
 
+## [1.5.0] — 2026-12-12
+
+### Changed
+- **Entropy Sink reworked into an FE → EMC converter** — accepts Forge Energy from any side and deposits EMC straight into the placing player's personal EMC (buffers while they are offline, stops taking FE when full). No item input, no pipe output. Rates: Basic 2000 FE/EMC (max 2k FE/t), Dark 1500 FE/EMC (16k FE/t), Red 1000 FE/EMC (128k FE/t); configurable in `server.toml → entropySink`.
+- Items left inside old Entropy Sinks are not kept after updating.
+
+### Fixed
+- **Energy Condenser / MK2 & pipe extraction (Pipez, EnderIO, AE2, etc.)** — `LegacyItemHandlerResourceHandler` (and `LegacyFluidHandlerResourceHandler`) now properly supports NeoForge Transfer API `TransactionContext` rollback via `SnapshotJournal` and verifies resource matching on `extract()`. Simulated/aborted transfers no longer delete items from the Energy Condenser output or cause inconsistent/stalled extraction.
+
+---
+
 ## [1.3.0] — 2026-08-14
 
 Also published for **Minecraft 26.2** / NeoForge `26.2.0.49-beta` (`26.2-port` branch).
