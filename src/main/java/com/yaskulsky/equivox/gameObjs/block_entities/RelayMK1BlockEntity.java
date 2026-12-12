@@ -66,30 +66,27 @@ public class RelayMK1BlockEntity extends EmcBlockEntity implements MenuProvider,
 		super(type, pos, state, tier.getStorage());
 		this.chargeRate = tier.getChargeRate();
 		input = new CompactableStackHandler(sizeInv) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.RELAY_INV.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return !resource.isEmpty() && SlotPredicates.RELAY_INV.test(resource.toStack()) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 		};
 
 		this.automationInput = new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN);
 		this.automationOutput = new WrappedItemHandler(output, WrappedItemHandler.WriteMode.IN_OUT) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.EMC_HOLDER.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return !resource.isEmpty() && SlotPredicates.EMC_HOLDER.test(resource.toStack()) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 
-			@NotNull
 			@Override
-			public ItemStack extractItem(int slot, int amount, boolean simulate) {
-				ItemStack stack = getStackInSlot(slot);
+			public int extract(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				ItemStack stack = getStackInSlot(index);
 				IItemEmcHolder emcHolder = stack.getCapability(PECapabilities.EMC_HOLDER_ITEM_CAPABILITY);
 				if (emcHolder != null && emcHolder.getNeededEmc(stack) > 0) {
-					return ItemStack.EMPTY;
+					return 0;
 				}
-				return super.extractItem(slot, amount, simulate);
+				return super.extract(index, resource, amount, transaction);
 			}
 		};
 		this.joined = new PECombinedItemStacks(automationInput, automationOutput);

@@ -143,18 +143,16 @@ public class DMFurnaceBlockEntity extends EmcBlockEntity implements MenuProvider
 		this.quickCheck = RecipeManager.createCheck(RecipeType.SMELTING);
 
 		this.automationInput = new WrappedItemHandler(inputInventory, WrappedItemHandler.WriteMode.IN) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return hasSmeltingResult(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return !resource.isEmpty() && hasSmeltingResult(resource.toStack()) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 		};
 		this.automationOutput = new WrappedItemHandler(outputInventory, WrappedItemHandler.WriteMode.OUT);
 		WrappedItemHandler automationFuel = new WrappedItemHandler(fuelInv, WrappedItemHandler.WriteMode.IN) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.FURNACE_FUEL.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return !resource.isEmpty() && SlotPredicates.FURNACE_FUEL.test(resource.toStack()) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 		};
 		this.automationSides = new PECombinedItemStacks(automationFuel, automationOutput);

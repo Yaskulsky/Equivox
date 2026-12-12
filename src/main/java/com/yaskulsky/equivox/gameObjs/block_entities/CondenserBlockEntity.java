@@ -25,9 +25,7 @@ import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import com.yaskulsky.equivox.api.inventory.PEItemStacksHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import com.yaskulsky.equivox.api.inventory.PEItemStacksHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -106,16 +104,18 @@ public class CondenserBlockEntity extends EmcChestBlockEntity {
 	@NotNull
 	protected ResourceHandler<ItemResource> createAutomationInventory() {
 		return new WrappedItemHandler(inputInventory, WrappedItemHandler.WriteMode.IN_OUT) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.HAS_EMC.test(stack) && !isStackEqualToLock(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+				if (resource.isEmpty()) {
+					return 0;
+				}
+				ItemStack stack = resource.toStack();
+				return SlotPredicates.HAS_EMC.test(stack) && !isStackEqualToLock(stack) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 
-			@NotNull
 			@Override
-			public ItemStack extractItem(int slot, int max, boolean simulate) {
-				return isStackEqualToLock(getStackInSlot(slot)) ? super.extractItem(slot, max, simulate) : ItemStack.EMPTY;
+			public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+				return isStackEqualToLock(getStackInSlot(index)) ? super.extract(index, resource, amount, transaction) : 0;
 			}
 		};
 	}

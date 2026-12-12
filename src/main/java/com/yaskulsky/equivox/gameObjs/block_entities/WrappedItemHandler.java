@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.IndexModifier;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 
@@ -80,18 +81,34 @@ public class WrappedItemHandler implements ResourceHandler<ItemResource>, IndexM
 
 	@NotNull
 	public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-		if (mode == WriteMode.IN || mode == WriteMode.IN_OUT) {
-			return compose.insertItem(slot, stack, simulate);
+		if (stack.isEmpty() || (mode != WriteMode.IN && mode != WriteMode.IN_OUT)) {
+			return stack;
 		}
-		return stack;
+		try (Transaction tx = Transaction.openRoot()) {
+			int inserted = insert(slot, ItemResource.of(stack), stack.getCount(), tx);
+			if (!simulate) {
+				tx.commit();
+			}
+			return inserted >= stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - inserted);
+		}
 	}
 
 	@NotNull
 	public ItemStack extractItem(int slot, int amount, boolean simulate) {
-		if (mode == WriteMode.OUT || mode == WriteMode.IN_OUT) {
-			return compose.extractItem(slot, amount, simulate);
+		if (amount <= 0 || (mode != WriteMode.OUT && mode != WriteMode.IN_OUT)) {
+			return ItemStack.EMPTY;
 		}
-		return ItemStack.EMPTY;
+		ItemResource resource = getResource(slot);
+		if (resource.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		try (Transaction tx = Transaction.openRoot()) {
+			int extracted = extract(slot, resource, amount, tx);
+			if (!simulate) {
+				tx.commit();
+			}
+			return extracted <= 0 ? ItemStack.EMPTY : resource.toStack(extracted);
+		}
 	}
 
 	public PEItemStacksHandler getCompose() {

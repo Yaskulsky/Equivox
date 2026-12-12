@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import com.yaskulsky.equivox.api.inventory.PEItemStacksHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import com.yaskulsky.equivox.api.inventory.PEItemStacksHandler;
 import com.yaskulsky.equivox.utils.PECombinedItemStacks;
 import org.jetbrains.annotations.NotNull;
@@ -38,16 +38,17 @@ public class CondenserMK2BlockEntity extends CondenserBlockEntity {
 	@Override
 	protected ResourceHandler<ItemResource> createAutomationInventory() {
 		this.automationInput = new WrappedItemHandler(getInput(), WrappedItemHandler.WriteMode.IN) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.HAS_EMC.test(stack) && !isStackEqualToLock(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+				if (resource.isEmpty()) {
+					return 0;
+				}
+				ItemStack stack = resource.toStack();
+				return SlotPredicates.HAS_EMC.test(stack) && !isStackEqualToLock(stack) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 		};
 		this.automationOutput = new WrappedItemHandler(getOutput(), WrappedItemHandler.WriteMode.OUT);
-		this.automationJoined = new PECombinedItemStacks(
-				(PEItemStacksHandler) automationInput,
-				(PEItemStacksHandler) automationOutput);
+		this.automationJoined = new PECombinedItemStacks(automationInput, automationOutput);
 		return automationJoined;
 	}
 

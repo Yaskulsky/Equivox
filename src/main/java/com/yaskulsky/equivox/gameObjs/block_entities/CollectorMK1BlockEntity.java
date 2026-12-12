@@ -93,17 +93,15 @@ public class CollectorMK1BlockEntity extends EmcBlockEntity implements MenuProvi
 		super(type, pos, state, tier.getStorage());
 		this.emcGen = tier.getGenRate();
 		this.automationInput = new WrappedItemHandler(input, WrappedItemHandler.WriteMode.IN) {
-			@NotNull
 			@Override
-			public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-				return SlotPredicates.COLLECTOR_INV.test(stack) ? super.insertItem(slot, stack, simulate) : stack;
+			public int insert(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return !resource.isEmpty() && SlotPredicates.COLLECTOR_INV.test(resource.toStack()) ? super.insert(index, resource, amount, transaction) : 0;
 			}
 		};
 		this.automationAuxSlots = new WrappedItemHandler(auxSlots, WrappedItemHandler.WriteMode.OUT) {
-			@NotNull
 			@Override
-			public ItemStack extractItem(int slot, int count, boolean simulate) {
-				return slot == UPGRADE_SLOT ? super.extractItem(slot, count, simulate) : ItemStack.EMPTY;
+			public int extract(int index, ItemResource resource, int amount, net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+				return index == UPGRADE_SLOT ? super.extract(index, resource, amount, transaction) : 0;
 			}
 		};
 		this.joined = new PECombinedItemStacks(automationInput, automationAuxSlots);
