@@ -10,9 +10,9 @@ import org.jetbrains.annotations.Range;
  * The FE-per-EMC rate is server-configurable ({@code server.toml → entropySink}); the values here are defaults.
  */
 public enum EnumEntropySinkTier implements StringRepresentable {
-	BASIC("entropy_sink", 2_000, 2_000, 50_000),
-	DARK("entropy_sink_dark", 1_500, 16_000, 200_000),
-	RED("entropy_sink_red", 1_000, 128_000, 1_000_000);
+	BASIC("entropy_sink", 1_000, 8_000, 100_000),
+	DARK("entropy_sink_dark", 600, 60_000, 500_000),
+	RED("entropy_sink_red", 300, 600_000, 5_000_000);
 
 	private final String name;
 	private final int defaultFePerEmc;

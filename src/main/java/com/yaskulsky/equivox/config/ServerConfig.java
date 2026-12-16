@@ -219,11 +219,11 @@ public final class ServerConfig extends BasePEConfig {
 		private EntropySink(IPEConfig config, ModConfigSpec.Builder builder) {
 			PEConfigTranslations.SERVER_ENTROPY_SINK.applyToBuilder(builder).push("entropySink");
 			basicFePerEmc = CachedIntValue.wrap(config, PEConfigTranslations.SERVER_ENTROPY_SINK_BASIC.applyToBuilder(builder)
-					.defineInRange("basicFePerEmc", 2_000, 1, Integer.MAX_VALUE));
+					.defineInRange("basicFePerEmc", 1_000, 1, Integer.MAX_VALUE));
 			darkFePerEmc = CachedIntValue.wrap(config, PEConfigTranslations.SERVER_ENTROPY_SINK_DARK.applyToBuilder(builder)
-					.defineInRange("darkFePerEmc", 1_500, 1, Integer.MAX_VALUE));
+					.defineInRange("darkFePerEmc", 600, 1, Integer.MAX_VALUE));
 			redFePerEmc = CachedIntValue.wrap(config, PEConfigTranslations.SERVER_ENTROPY_SINK_RED.applyToBuilder(builder)
-					.defineInRange("redFePerEmc", 1_000, 1, Integer.MAX_VALUE));
+					.defineInRange("redFePerEmc", 300, 1, Integer.MAX_VALUE));
 			builder.pop();
 		}
 	}

@@ -2,6 +2,18 @@
 
 All notable changes to [Yaskulsky/projecte-26-port](https://github.com/Yaskulsky/projecte-26-port) are documented here.
 
+## [1.6.0] — 2026-12-16
+
+### Changed
+- **Entropy Sink rebalance** — scaled FE/EMC efficiency and throughput to match Matter tiers: Basic `1,000 FE/EMC` (up to `8k FE/t`, `160 EMC/s`, `100k` buffer), Dark `600 FE/EMC` (up to `60k FE/t`, `2,000 EMC/s`, `500k` buffer), Red `300 FE/EMC` (up to `600k FE/t`, `40,000 EMC/s`, `5M` buffer). Added FE/EMC & EMC/s stats to tooltips and right-click owner binding / status message.
+- **Stellar Condenser rebalance** — soft cap raised to `16,384 EMC/min`, boss echo `32,768 EMC` (5 min cooldown), kill cooldown `2` ticks, ~4× higher mob echo values, `500k` offline buffer, and right-click owner binding / status message.
+
+### Fixed
+- **Stellar Condenser TPS optimization & exploit fix** — switched death-echo lookup from scanning 15,625+ `BlockPos` per mob death to chunk block-entity maps (4–9 loaded chunks, zero allocations), ignored non-`Mob` entities (e.g. Armor Stands), and routed each kill strictly to the single nearest condenser so stacking condensers cannot bypass caps/cooldowns.
+- **Entropy Sink config & energy intake fixes** — fixed conversion stalling at 0 EMC/t when `fePerEmc > maxFePerTick` in `server.toml`, blocked FE intake when unowned or when the offline EMC buffer is full, and only update comparators when the redstone signal level actually changes.
+
+---
+
 ## [1.5.0] — 2026-12-12
 
 ### Changed
