@@ -14,11 +14,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,9 +42,33 @@ public class StellarCondenser extends BlockDirection implements PEEntityBlock<St
 		}
 	}
 
+	@Override
+	protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level,
+			@NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hitResult) {
+		if (!level.isClientSide()) {
+			StellarCondenserBlockEntity condenser = WorldHelper.getBlockEntity(StellarCondenserBlockEntity.class, level, pos, true);
+			if (condenser != null) {
+				if (condenser.getOwner() == null) {
+					condenser.setOwner(player.getUUID());
+					player.sendSystemMessage(Component.literal("Stellar Condenser bound to " + player.getName().getString())
+							.withStyle(ChatFormatting.GREEN));
+				} else {
+					String msg = String.format("Stellar Condenser: Buffer %s / %s EMC (Radius %d, Cap %s EMC/min)",
+							EMCHelper.formatEmc(condenser.getStoredEmc()),
+							EMCHelper.formatEmc(condenser.getMaximumEmc()),
+							StellarCondenserBalance.RADIUS,
+							EMCHelper.formatEmc(StellarCondenserBalance.SOFT_CAP_PER_MINUTE));
+					player.sendSystemMessage(Component.literal(msg).withStyle(ChatFormatting.LIGHT_PURPLE));
+				}
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	public void addTooltip(ItemStack stack, Consumer<Component> tooltip) {
 		if (EquivoxConfig.client.statToolTips.get()) {
-			tooltip.accept(Component.literal("Radius: " + StellarCondenserBalance.RADIUS)
+			tooltip.accept(Component.literal("Radius: " + StellarCondenserBalance.RADIUS
+					+ " | Cap: " + EMCHelper.formatEmc(StellarCondenserBalance.SOFT_CAP_PER_MINUTE) + " EMC/min")
 					.withStyle(ChatFormatting.DARK_PURPLE));
 			tooltip.accept(PELang.EMC_MAX_STORAGE.translateColored(ChatFormatting.DARK_PURPLE, ChatFormatting.BLUE,
 					EMCHelper.formatEmc(StellarCondenserBlockEntity.MAX_STORAGE)));

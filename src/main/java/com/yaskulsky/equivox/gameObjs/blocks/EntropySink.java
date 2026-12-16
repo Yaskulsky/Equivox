@@ -14,11 +14,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,8 +49,37 @@ public class EntropySink extends BlockDirection implements PEEntityBlock<Entropy
 		}
 	}
 
+	@Override
+	protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level,
+			@NotNull BlockPos pos, @NotNull Player player, @NotNull BlockHitResult hitResult) {
+		if (!level.isClientSide()) {
+			EntropySinkBlockEntity sink = WorldHelper.getBlockEntity(EntropySinkBlockEntity.class, level, pos, true);
+			if (sink != null) {
+				if (sink.getOwner() == null) {
+					sink.setOwner(player.getUUID());
+					player.sendSystemMessage(Component.literal("Entropy Sink bound to " + player.getName().getString())
+							.withStyle(ChatFormatting.GREEN));
+				} else {
+					String msg = String.format("Entropy Sink: %s / %s FE | Buffer: %s EMC (%d FE/EMC)",
+							EMCHelper.formatEmc(sink.getEnergy().getAmountAsLong()),
+							EMCHelper.formatEmc(sink.getEnergy().getCapacityAsLong()),
+							EMCHelper.formatEmc(sink.getStoredEmc()),
+							tier.getFePerEmc());
+					player.sendSystemMessage(Component.literal(msg).withStyle(ChatFormatting.AQUA));
+				}
+			}
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	public void addTooltip(ItemStack stack, Consumer<Component> tooltip) {
 		if (EquivoxConfig.client.statToolTips.get()) {
+			int fePerEmc = tier.getFePerEmc();
+			int maxFePerTick = tier.getMaxFePerTick();
+			long maxEmcPerSec = (long) maxFePerTick * 20L / fePerEmc;
+			tooltip.accept(Component.literal("Rate: " + EMCHelper.formatEmc(fePerEmc) + " FE/EMC (up to "
+					+ EMCHelper.formatEmc(maxFePerTick) + " FE/t → " + EMCHelper.formatEmc(maxEmcPerSec) + " EMC/s)")
+					.withStyle(ChatFormatting.AQUA));
 			tooltip.accept(PELang.EMC_MAX_STORAGE.translateColored(ChatFormatting.DARK_PURPLE, ChatFormatting.BLUE,
 					EMCHelper.formatEmc(tier.getStorage())));
 		}
