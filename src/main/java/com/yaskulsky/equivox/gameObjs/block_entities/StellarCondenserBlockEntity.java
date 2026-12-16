@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class StellarCondenserBlockEntity extends EmcBlockEntity {
 
-	public static final long MAX_STORAGE = 100_000;
+	public static final long MAX_STORAGE = 500_000;
 
 	@Nullable
 	private UUID owner;
