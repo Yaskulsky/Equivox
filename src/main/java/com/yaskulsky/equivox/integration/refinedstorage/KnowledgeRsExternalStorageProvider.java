@@ -74,7 +74,23 @@ final class KnowledgeRsExternalStorageProvider implements ExternalStorageProvide
 
 	@Override
 	public long insert(ResourceKey resource, long amount, Action action, Actor actor) {
-		return 0;
+		if (amount <= 0 || !provider.isExportActive()) {
+			return 0;
+		}
+		net.neoforged.neoforge.transfer.item.ItemResource neoResource = toNeoItemResource(resource);
+		if (neoResource == null || neoResource.isEmpty()) {
+			return 0;
+		}
+		KnowledgeExportHandler handler = provider.getKnowledgeExportHandler();
+		int intakeSlot = handler.size() - 1;
+		int toInsert = (int) Math.min(amount, Integer.MAX_VALUE);
+		try (Transaction tx = Transaction.openRoot()) {
+			int inserted = handler.insert(intakeSlot, neoResource, toInsert, tx);
+			if (action == Action.EXECUTE) {
+				tx.commit();
+			}
+			return inserted;
+		}
 	}
 
 	@Nullable

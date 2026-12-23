@@ -2,6 +2,13 @@
 
 All notable changes to [Yaskulsky/projecte-26-port](https://github.com/Yaskulsky/projecte-26-port) are documented here.
 
+## [1.7.0] — 2026-12-23
+
+### Added
+- **Bidirectional Transmutation Provider (AE2 Storage Bus & Refined Storage)** — `KnowledgeExportHandler` and `KnowledgeRsExternalStorageProvider` now support inserting EMC items back into personal EMC with a dedicated virtual intake slot, respecting AE2 Storage Bus priority and automatically learning new EMC items on commit (fully transaction-safe via `SnapshotJournal` so simulated/aborted transfers never duplicate EMC or learn items prematurely).
+
+---
+
 ## [1.6.0] — 2026-12-16
 
 ### Changed
